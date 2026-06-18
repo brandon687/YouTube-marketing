@@ -1,0 +1,19 @@
+{
+  "name": "youtube-marketing",
+  "version": "0.1.0",
+  "description": "Auto Mate Drive — YouTube Shorts content-ops dashboard",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}

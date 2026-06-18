@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0A0A0A" />
+<title>Auto Mate Drive — Shorts Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --carbon:#0A0A0A; --panel:#111; --bone:#F4F1EA; --red:#8A2020; --accent:#A82A2A;
+  --border:#2C2C2C; --muted:#888; --soft:#666; --input:#1A1A1A; --text:#E8E8E8;
+  --win:#2E7D32; --flop:#7A2020;
+  --font-display:'Anton',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--carbon); color:var(--text); font-family:var(--font-body); font-size:14px; min-height:100dvh; }
+a { color:var(--accent); }
+button { font:inherit; cursor:pointer; border:none; appearance:none; }
+input, select, textarea {
+  font:inherit; background:var(--input); color:var(--text); border:1px solid var(--border);
+  padding:9px 11px; width:100%; border-radius:0;
+}
+textarea { resize:vertical; min-height:54px; }
+label { display:block; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin:0 0 4px; font-weight:800; }
+
+.bar {
+  background:var(--carbon); border-bottom:1px solid var(--red); padding:12px 22px;
+  padding-top:calc(12px + env(safe-area-inset-top, 0px));
+  display:flex; align-items:center; gap:12px;
+  font-style:italic; font-weight:800; font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+}
+.bar__dot { width:6px; height:6px; background:var(--red); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.bar__label { color:var(--red); }
+.bar__right { margin-left:auto; color:var(--muted); font-weight:600; font-style:normal; letter-spacing:0; font-size:11px; }
+.bar__right b { color:var(--text); }
+
+.shell { max-width:1240px; margin:0 auto; padding:28px 22px 96px; }
+.head { display:flex; align-items:flex-end; gap:16px; margin-bottom:26px; flex-wrap:wrap; }
+.head h1 { font-family:var(--font-display); font-style:italic; font-size:44px; letter-spacing:-0.04em; text-transform:uppercase; transform:skewX(-4deg); line-height:.95; }
+.head .tag { font-style:italic; font-weight:800; font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--red); padding-bottom:9px; }
+
+.stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:30px; }
+.stat { border:1px solid var(--border); padding:16px; background:var(--panel); }
+.stat__label { font-style:italic; font-weight:800; font-size:9px; letter-spacing:0.22em; text-transform:uppercase; color:var(--red); margin-bottom:8px; display:flex; align-items:center; }
+.stat__label::before { content:''; width:2px; height:9px; background:var(--red); margin-right:7px; }
+.stat__value { font-family:var(--font-display); font-style:italic; font-size:30px; letter-spacing:-0.03em; transform:skewX(-3deg); }
+.stat__sub { font-size:10px; color:var(--soft); margin-top:3px; }
+
+.tabs { display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap; }
+.tab { background:var(--input); color:var(--text); border:1px solid var(--border); padding:9px 16px; font-size:11px; font-style:italic; font-weight:800; letter-spacing:0.18em; text-transform:uppercase; width:auto; }
+.tab.is-active { background:var(--red); border-color:var(--red); }
+
+.view { display:none; }
+.view.is-active { display:block; }
+
+h2.section { font-family:var(--font-display); font-style:italic; font-size:22px; letter-spacing:-0.02em; text-transform:uppercase; transform:skewX(-3deg); margin:0 0 14px; }
+
+/* pipeline board */
+.board { display:grid; grid-template-columns:repeat(6,minmax(180px,1fr)); gap:12px; overflow-x:auto; padding-bottom:8px; }
+.col { background:var(--panel); border:1px solid var(--border); min-width:180px; }
+.col__head { padding:10px 12px; border-bottom:1px solid var(--border); font-size:10px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--red); display:flex; justify-content:space-between; }
+.col__head .n { color:var(--soft); }
+.col__body { padding:10px; display:flex; flex-direction:column; gap:8px; min-height:60px; }
+.card { background:var(--carbon); border:1px solid var(--border); border-left:3px solid var(--accent); padding:10px; cursor:pointer; }
+.card:hover { border-color:var(--accent); }
+.card__title { font-weight:700; font-size:13px; line-height:1.25; margin-bottom:5px; }
+.card__meta { font-size:10px; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.chip { font-family:var(--font-mono); font-size:9px; padding:2px 6px; border:1px solid var(--border); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.card__hook { font-size:11px; color:var(--soft); font-style:italic; margin-top:5px; }
+.card__views { font-family:var(--font-mono); font-size:11px; color:var(--bone); margin-top:6px; }
+
+/* table */
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+th { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--red); font-weight:800; cursor:pointer; }
+tr:hover td { background:#0e0e0e; }
+.score { font-family:var(--font-mono); font-weight:700; }
+.bars { display:flex; align-items:flex-end; gap:6px; height:140px; padding:14px; border:1px solid var(--border); background:var(--panel); overflow-x:auto; }
+.bars .b { width:30px; background:var(--accent); position:relative; min-height:2px; }
+.bars .b span { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--soft); white-space:nowrap; }
+
+.rate-winner { color:#5cb85c; } .rate-ok { color:var(--muted); } .rate-flop { color:#c9605f; }
+
+.btn { background:var(--red); color:#fff; padding:10px 18px; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; width:auto; }
+.btn--ghost { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn--sm { padding:6px 10px; font-size:10px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+.row > div { flex:1; min-width:140px; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap; }
+
+/* modal */
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; z-index:50; }
+.modal.is-open { display:flex; }
+.modal__box { background:var(--panel); border:1px solid var(--red); width:100%; max-width:560px; padding:24px; }
+.modal__box h3 { font-family:var(--font-display); font-style:italic; text-transform:uppercase; font-size:22px; margin-bottom:16px; transform:skewX(-3deg); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.field { margin-bottom:12px; }
+.modal__foot { display:flex; gap:10px; justify-content:space-between; margin-top:18px; }
+
+.empty { color:var(--soft); font-size:12px; padding:14px; border:1px dashed var(--border); }
+.hooklist { display:flex; flex-direction:column; gap:8px; }
+.hookrow { display:flex; gap:12px; align-items:center; border:1px solid var(--border); padding:10px 12px; background:var(--panel); }
+.hookrow .t { flex:1; }
+.hashbox { background:var(--panel); border:1px solid var(--border); padding:14px; margin-bottom:10px; }
+.hashbox code { font-family:var(--font-mono); font-size:12px; color:var(--bone); cursor:pointer; }
+.hashbox .lbl { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--red); font-weight:800; margin-bottom:6px; }
+
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,1fr)} .head h1{font-size:34px}
+  .grid2,.grid4{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="bar"><span class="bar__dot"></span><span class="bar__label">Auto Mate Drive</span> · Shorts Ops
+  <span class="bar__right">storage: <b id="storageKind">…</b></span>
+</div>
+
+<div class="shell">
+  <div class="head">
+    <h1>Shorts Dashboard</h1>
+    <span class="tag">Goal · Max Reach</span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs">
+    <button class="tab is-active" data-view="pipeline">Pipeline</button>
+    <button class="tab" data-view="performance">Performance</button>
+    <button class="tab" data-view="hooks">Hook Library</button>
+    <button class="tab" data-view="growth">Growth</button>
+    <button class="tab" data-view="hashtags">Hashtags</button>
+  </div>
+
+  <!-- PIPELINE -->
+  <section class="view is-active" id="view-pipeline">
+    <div class="toolbar">
+      <h2 class="section">Pipeline</h2>
+      <button class="btn" id="newShort">+ New Short</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section class="view" id="view-performance">
+    <h2 class="section">Performance — ranked by reach</h2>
+    <div id="perf"></div>
+  </section>
+
+  <!-- HOOKS -->
+  <section class="view" id="view-hooks">
+    <div class="toolbar"><h2 class="section">Hook Library</h2></div>
+    <div class="row" style="margin-bottom:16px;">
+      <div style="flex:3"><label>Hook text</label><input id="hookText" placeholder="e.g. Everyone gets the xDrive M4 wrong." /></div>
+      <div><label>Category</label><input id="hookCat" placeholder="vs / pov / detail" /></div>
+      <div style="flex:0 0 auto"><label>Rating</label>
+        <select id="hookRating"><option value="winner">winner</option><option value="ok" selected>ok</option><option value="flop">flop</option></select>
+      </div>
+      <div style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" id="addHook">Save</button></div>
+    </div>
+    <div class="hooklist" id="hooks"></div>
+  </section>
+
+  <!-- GROWTH -->
+  <section class="view" id="view-growth">
+    <h2 class="section">Channel Growth</h2>
+    <div class="row" style="margin-bottom:18px;">
+      <div><label>Subscribers</label><input id="snapSubs" type="number" placeholder="28" /></div>
+      <div><label>Total views</label><input id="snapViews" type="number" placeholder="25000" /></div>
+      <div style="flex:2"><label>Note</label><input id="snapNote" placeholder="end of week 1" /></div>
+      <div style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" id="addSnap">Log snapshot</button></div>
+    </div>
+    <h2 class="section" style="font-size:15px;">Subscribers over time</h2>
+    <div class="bars" id="growthBars"></div>
+  </section>
+
+  <!-- HASHTAGS -->
+  <section class="view" id="view-hashtags">
+    <h2 class="section">Hashtag Sets — tap to copy</h2>
+    <p style="color:var(--soft);font-size:12px;margin-bottom:14px;">5–8 tags per Short: 1 format + 2–3 broad + 2–3 specific (+ geo on Scene days). Full rationale in <code>docs/03-hashtags-and-seo.md</code>.</p>
+    <div id="hashtags"></div>
+  </section>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal__box">
+    <h3 id="modalTitle">New Short</h3>
+    <input type="hidden" id="f_id" />
+    <div class="field"><label>Title</label><input id="f_title" placeholder="Cold start + first pull" /></div>
+    <div class="grid2">
+      <div class="field"><label>Format</label>
+        <select id="f_format">
+          <option value="pov">POV / Pull</option><option value="vs">The "vs"</option>
+          <option value="detail">Detail / Spec</option><option value="ownership">Ownership truth</option>
+          <option value="scene">The Scene</option><option value="trend">Trend-jack</option><option value="story">Story</option>
+        </select>
+      </div>
+      <div class="field"><label>Stage</label>
+        <select id="f_status">
+          <option value="idea">Idea</option><option value="scripted">Scripted</option>
+          <option value="filmed">Filmed</option><option value="edited">Edited</option>
+          <option value="scheduled">Scheduled</option><option value="posted">Posted</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Hook (first line)</label><input id="f_hook" placeholder="engine bark in frame 1" /></div>
+    <div class="grid2">
+      <div class="field"><label>Subject</label><input id="f_subject" placeholder="2026 BMW M4 Comp xDrive" /></div>
+      <div class="field"><label>Scheduled for</label><input id="f_scheduled" type="date" /></div>
+    </div>
+    <div class="field"><label>Hashtags</label><input id="f_hashtags" placeholder="#shorts #bmwm4 ..." /></div>
+    <div class="field"><label>URL (after posting)</label><input id="f_url" placeholder="https://youtube.com/shorts/..." /></div>
+    <div class="field"><label>Notes</label><textarea id="f_notes"></textarea></div>
+    <div id="metricsBlock">
+      <label>Performance</label>
+      <div class="grid4">
+        <input id="f_views" type="number" placeholder="views" />
+        <input id="f_likes" type="number" placeholder="likes" />
+        <input id="f_comments" type="number" placeholder="comments" />
+        <input id="f_shares" type="number" placeholder="shares" />
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" id="deleteShort" style="visibility:hidden">Delete</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn--ghost" id="closeModal">Cancel</button>
+        <button class="btn" id="saveShort">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = [['idea','Idea'],['scripted','Scripted'],['filmed','Filmed'],['edited','Edited'],['scheduled','Scheduled'],['posted','Posted']];
+const FORMAT_LABEL = {pov:'POV',vs:'VS',detail:'DETAIL',ownership:'OWNED',scene:'SCENE',trend:'TREND',story:'STORY'};
+const HASHTAG_SETS = [
+  ['POV / Pull', '#shorts #bmw #m4competition #mpower #carsoftiktok #exhaust'],
+  ['The "vs"', '#shorts #bmwm4 #vs #cartok #g82 #cars'],
+  ['Detail / Spec', '#shorts #bmwm4 #carfacts #m4xdrive #bmwnation #cars'],
+  ['Ownership truth', '#shorts #bmwm4 #carownership #realtalk #bmw #cartok'],
+  ['The Scene / OC Rally', '#shorts #ocrally #carmeet #orangecounty #bmwm4 #canyonrun'],
+  ['Trend-jack', '#shorts #bmw #m4  (+ the trend’s own native tag)'],
+];
+const fmt = (n) => (n==null?'—':Number(n).toLocaleString());
+const api = async (path, opts) => {
+  const r = await fetch(path, { headers:{'content-type':'application/json'}, ...opts });
+  if (!r.ok) throw new Error((await r.json().catch(()=>({}))).error || r.statusText);
+  return r.json();
+};
+let SHORTS = [];
+
+/* ---- tabs ---- */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('is-active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('is-active'));
+  t.classList.add('is-active');
+  document.getElementById('view-'+t.dataset.view).classList.add('is-active');
+});
+
+/* ---- stats ---- */
+async function loadStats(){
+  const s = await api('/api/stats');
+  document.getElementById('storageKind').textContent = s.storage;
+  document.getElementById('stats').innerHTML = [
+    ['In pipeline', fmt(s.counts.in_pipeline), s.counts.total+' total'],
+    ['Posted', fmt(s.counts.posted), 'shorts live'],
+    ['Total views', fmt(s.reach.total_views), 'across posted'],
+    ['Avg views / short', fmt(s.reach.avg_views), s.reach.best_short?('best '+fmt(s.reach.best_short.views)):''],
+    ['Subscribers', s.subscribers==null?'—':fmt(s.subscribers), 'latest snapshot'],
+  ].map(([l,v,sub])=>`<div class="stat"><div class="stat__label">${l}</div><div class="stat__value">${v}</div><div class="stat__sub">${sub||''}</div></div>`).join('');
+}
+
+/* ---- pipeline board ---- */
+async function loadBoard(){
+  SHORTS = await api('/api/shorts');
+  const board = document.getElementById('board');
+  board.innerHTML = STAGES.map(([key,label])=>{
+    const items = SHORTS.filter(s=>s.status===key);
+    const cards = items.map(s=>`
+      <div class="card" data-id="${s.id}">
+        <div class="card__title">${esc(s.title)}</div>
+        <div class="card__meta"><span class="chip">${FORMAT_LABEL[s.format]||s.format}</span>${s.scheduled_for?'<span>📅 '+String(s.scheduled_for).slice(0,10)+'</span>':''}</div>
+        ${s.hook?`<div class="card__hook">"${esc(s.hook)}"</div>`:''}
+        ${s.status==='posted'?`<div class="card__views">▶ ${fmt(s.views)} views · score ${s.reach_score}</div>`:''}
+      </div>`).join('') || '<div class="empty">—</div>';
+    return `<div class="col"><div class="col__head">${label}<span class="n">${items.length}</span></div><div class="col__body">${cards}</div></div>`;
+  }).join('');
+  board.querySelectorAll('.card').forEach(c=>c.onclick=()=>openModal(SHORTS.find(s=>s.id===c.dataset.id)));
+}
+
+/* ---- performance ---- */
+function loadPerf(){
+  const posted = SHORTS.filter(s=>s.status==='posted').sort((a,b)=>b.reach_score-a.reach_score);
+  const el = document.getElementById('perf');
+  if(!posted.length){ el.innerHTML='<div class="empty">No posted Shorts yet. Move a card to “Posted” and log its views.</div>'; return; }
+  el.innerHTML = `<table><thead><tr>
+    <th>#</th><th>Title</th><th>Format</th><th>Views</th><th>Eng. rate</th><th>Reach score</th><th>Hook</th>
+    </tr></thead><tbody>${posted.map((s,i)=>`
+    <tr data-id="${s.id}" style="cursor:pointer">
+      <td>${i+1}</td><td>${esc(s.title)}</td><td><span class="chip">${FORMAT_LABEL[s.format]||s.format}</span></td>
+      <td class="score">${fmt(s.views)}</td><td>${(s.engagement_rate*100).toFixed(1)}%</td>
+      <td class="score">${s.reach_score}</td><td style="color:var(--soft);font-style:italic">${esc(s.hook||'')}</td>
+    </tr>`).join('')}</tbody></table>`;
+  el.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>openModal(SHORTS.find(s=>s.id===r.dataset.id)));
+}
+
+/* ---- hooks ---- */
+async function loadHooks(){
+  const hooks = await api('/api/hooks');
+  const el = document.getElementById('hooks');
+  el.innerHTML = hooks.length ? hooks.map(h=>`
+    <div class="hookrow">
+      <div class="t"><div>"${esc(h.text)}"</div><div style="font-size:10px;color:var(--soft);margin-top:3px">${esc(h.category||'')}</div></div>
+      <div class="rate-${h.rating}" style="font-weight:800;text-transform:uppercase;font-size:11px">${h.rating}</div>
+      <button class="btn btn--ghost btn--sm" data-id="${h.id}">✕</button>
+    </div>`).join('') : '<div class="empty">No saved hooks yet. After a week, copy your best-performing hooks here.</div>';
+  el.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{ await api('/api/hooks/'+b.dataset.id,{method:'DELETE'}); loadHooks(); });
+}
+document.getElementById('addHook').onclick = async ()=>{
+  const text=document.getElementById('hookText').value.trim(); if(!text) return;
+  await api('/api/hooks',{method:'POST',body:JSON.stringify({text,category:document.getElementById('hookCat').value,rating:document.getElementById('hookRating').value})});
+  document.getElementById('hookText').value=''; document.getElementById('hookCat').value=''; loadHooks();
+};
+
+/* ---- growth ---- */
+async function loadGrowth(){
+  const snaps = await api('/api/snapshots');
+  const el = document.getElementById('growthBars');
+  if(!snaps.length){ el.innerHTML='<div class="empty">No snapshots yet. Log your subscriber count to start charting growth.</div>'; return; }
+  const max = Math.max(...snaps.map(s=>Number(s.subscribers)||0),1);
+  el.innerHTML = snaps.map(s=>{
+    const h = Math.round(((Number(s.subscribers)||0)/max)*110)+2;
+    return `<div class="b" style="height:${h}px" title="${fmt(s.subscribers)} subs"><span>${String(s.captured_at||s.created_at).slice(5,10)}<br>${fmt(s.subscribers)}</span></div>`;
+  }).join('');
+}
+document.getElementById('addSnap').onclick = async ()=>{
+  await api('/api/snapshots',{method:'POST',body:JSON.stringify({subscribers:document.getElementById('snapSubs').value,total_views:document.getElementById('snapViews').value,note:document.getElementById('snapNote').value})});
+  document.getElementById('snapSubs').value=''; document.getElementById('snapViews').value=''; document.getElementById('snapNote').value='';
+  loadGrowth(); loadStats();
+};
+
+/* ---- hashtags ---- */
+function loadHashtags(){
+  document.getElementById('hashtags').innerHTML = HASHTAG_SETS.map(([name,tags])=>`
+    <div class="hashbox"><div class="lbl">${name}</div><code data-copy="${esc(tags)}">${esc(tags)}</code></div>`).join('');
+  document.querySelectorAll('code[data-copy]').forEach(c=>c.onclick=()=>{
+    navigator.clipboard?.writeText(c.dataset.copy); c.style.color='var(--win)'; setTimeout(()=>c.style.color='',700);
+  });
+}
+
+/* ---- modal ---- */
+const modal = document.getElementById('modal');
+const $ = id => document.getElementById(id);
+function openModal(s){
+  s = s || {};
+  $('modalTitle').textContent = s.id ? 'Edit Short' : 'New Short';
+  $('f_id').value=s.id||''; $('f_title').value=s.title||''; $('f_format').value=s.format||'pov';
+  $('f_status').value=s.status||'idea'; $('f_hook').value=s.hook||''; $('f_subject').value=s.subject||'2026 BMW M4 Comp xDrive';
+  $('f_scheduled').value=(s.scheduled_for||'').slice(0,10); $('f_hashtags').value=s.hashtags||''; $('f_url').value=s.url||''; $('f_notes').value=s.notes||'';
+  $('f_views').value=s.views||''; $('f_likes').value=s.likes||''; $('f_comments').value=s.comments||''; $('f_shares').value=s.shares||'';
+  $('deleteShort').style.visibility = s.id ? 'visible' : 'hidden';
+  modal.classList.add('is-open');
+}
+function closeModal(){ modal.classList.remove('is-open'); }
+$('newShort').onclick=()=>openModal();
+$('closeModal').onclick=closeModal;
+modal.onclick=e=>{ if(e.target===modal) closeModal(); };
+$('saveShort').onclick=async()=>{
+  const id=$('f_id').value;
+  const body={ title:$('f_title').value, format:$('f_format').value, status:$('f_status').value, hook:$('f_hook').value,
+    subject:$('f_subject').value, scheduled_for:$('f_scheduled').value||null, hashtags:$('f_hashtags').value, url:$('f_url').value,
+    notes:$('f_notes').value, views:$('f_views').value||0, likes:$('f_likes').value||0, comments:$('f_comments').value||0, shares:$('f_shares').value||0 };
+  if(!body.title.trim()){ alert('Title is required'); return; }
+  if(id) await api('/api/shorts/'+id,{method:'PATCH',body:JSON.stringify(body)});
+  else await api('/api/shorts',{method:'POST',body:JSON.stringify(body)});
+  closeModal(); await refresh();
+};
+$('deleteShort').onclick=async()=>{
+  const id=$('f_id').value; if(!id) return;
+  if(!confirm('Delete this Short?')) return;
+  await api('/api/shorts/'+id,{method:'DELETE'}); closeModal(); await refresh();
+};
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function refresh(){ await loadBoard(); loadPerf(); await loadStats(); }
+(async function init(){
+  loadHashtags();
+  await refresh();
+  await loadHooks();
+  await loadGrowth();
+})();
+</script>
+</body>
+</html>
