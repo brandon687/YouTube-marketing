@@ -32,6 +32,7 @@ A localhost-first Express app (same stack as `oc-rally`). It runs **with zero co
 ```bash
 npm install
 npm start          # http://localhost:3000
+npm run seed       # (optional) pre-load tonight's POV cockpit batch — server must be running
 ```
 
 What it does:
