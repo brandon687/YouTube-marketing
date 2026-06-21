@@ -72,7 +72,9 @@ YouTube gives you two surfaces. Fill **both**.
 
 **B) The "About" / description box** (SEO-rich — this is also how search finds you). Pick one.
 
-**Variant 1 — Pure growth / brand (default, recommended to start):**
+> Goal is **maximum views / audience-first**, so both variants are tuned purely for reach + subscribe intent. No business funnel — keep the bio about the cars.
+
+**Variant 1 — M4 anchor (default, recommended to start):**
 ```
 Auto Mate Drive — your daily hit of BMW M culture. 🏁
 
@@ -82,36 +84,31 @@ ownership — built around a 2026 BMW M4 Competition xDrive and the cars around 
 ▶ New Short every day
 ▶ M4 vs everything — comparisons, sound checks, ownership reality
 ▶ Subscribe if you'd daily-drive an M4
-
-📩 Business / collabs: brandon@scalmob.com
 ```
 
-**Variant 2 — Business / sponsorship funnel (if the channel feeds SCal Mobile or you want brand deals):**
+**Variant 2 — Rotating cast (leans into the 2–5-car "which would you pick" angle):**
 ```
-Auto Mate Drive — BMW M4 POV, sound & ownership, every day. 🏁
+Auto Mate Drive — BMW M power & the cars around it, every day. 🏁
 
-Built around a 2026 BMW M4 Competition xDrive [and the SoCal car scene].
-Daily Shorts on the drive, the mods, the sound, and the real cost of M ownership.
+POV drives, cold starts, sound checks, and "which would you pick" — built around a
+2026 BMW M4 Comp xDrive and a rotating cast of builds.
 
-▶ New Short daily · M4 vs everything
-▶ [Your business one-liner — e.g. "SoCal mobile detailing / sales"]
+▶ New Short daily · car vs car
+▶ Sound, specs, and the real cost of ownership
 ▶ Subscribe + tag a friend who'd daily this
-
-🔗 Links: [linktree/site]
-📩 Business & sponsorships: brandon@scalmob.com
 ```
 
 **Bio rules that actually matter for discovery:**
-- **First 1–2 lines carry the keywords** ("BMW M4", "M4 Competition", "POV", "ownership") — search and suggestion read these. Don't waste line one on a greeting.
+- **First 1–2 lines carry the keywords** ("BMW M4", "M4 Competition", "POV") — search and suggestion read these. Don't waste line one on a greeting.
 - **State the cadence** ("new Short every day") — it sets a subscribe expectation, which lifts conversion.
-- **One clear CTA + a contact line.** A business email makes you look pro to sponsors even pre-monetization.
-- Keep the location bracket only if you want the local-scene/community angle (ties into the OC Rally flywheel in `06`); delete it to stay global.
+- **One clear CTA** — "subscribe + tag a friend" doubles as a share nudge (your weakest signal).
+- Leave a contact email out for now (audience-first); add one only when you decide to take collabs/sponsorships.
 
 ---
 
 ## 5. This week's checklist
 
-- [ ] Paste the tagline + an About variant; add a contact email.
+- [ ] Paste the tagline + an About variant (no business/contact line for now).
 - [ ] Add/clean the banner + a 6-sec trailer opening on your best clip.
 - [ ] Every post: on-screen divisive question + pinned comment; reply to all in hour 1.
 - [ ] Every post: one share prompt + one like prompt at the *payoff* moment.

@@ -3,3 +3,8 @@ node_modules/
 data.json
 .DS_Store
 *.log
+
+# Installed agent skills (tooling, re-installable via `npx skills add mattpocock/skills`)
+.agents/
+.claude/skills/
+skills-lock.json
