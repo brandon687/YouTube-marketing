@@ -22,6 +22,7 @@ Demo / hero car: **2026 BMW M4 Competition xDrive.**
 | 04 | [`docs/04-editing-for-retention.md`](docs/04-editing-for-retention.md) | The edit rules that hold the loop and lift completion rate |
 | 05 | [`docs/05-m4-content-engine.md`](docs/05-m4-content-engine.md) | 40+ Short ideas built around the 2026 M4 Comp xDrive |
 | 06 | [`docs/06-distribution-and-funnel.md`](docs/06-distribution-and-funnel.md) | Cross-posting, the OC Rally flywheel, repurposing 1 shoot into 10 posts |
+| 07 | [`docs/07-bio-and-plateau-breaker.md`](docs/07-bio-and-plateau-breaker.md) | Ready-to-paste channel bio + the engagement-signal fix to break the ~1.5K-view plateau |
 
 ---
 
